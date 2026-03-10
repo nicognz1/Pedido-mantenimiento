@@ -1,0 +1,138 @@
+<head>
+<title>Sistema de mantenimiento</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Sistema de mantenimiento</title>
+</head>
+
+<body>
+
+<h1>Solicitud de mantenimiento</h1>
+
+<form>
+
+<label>Nombre</label>
+<br>
+<input type="text">
+
+<br><br>
+
+<label>Sucursal</label>
+<br>
+<select>
+<option>3 DE ABRIL</option>
+<option>CARNICERIA</option>
+<option>ITALIA</option>
+<option>INDEPENDENCIA</option>
+<option>BOLIVAR</option>
+<option>ARMENIA</option>
+<option>CAZADORES</option>
+<option>PAYSANDU</option>
+<option>LAPRIDA</option>
+<option>SANTA ANA</option>
+<option>MORENO</option>
+<option>CORDOBA</option>
+<option>SAN LORENZO</option>
+<option>TUCUMAN</option>
+<option>SAN MARTIN</option>
+<option>AMEGHINO</option>
+<option>CATAMARCA</option>
+<option>COSTANERA</option>
+<option>CENTENARIO</option>
+<option>SARMIENTO</option>
+<option>MAYO</option>
+<option>ROCA</option>
+<option>SANTA ANA 2</option>
+<option>CARRILLO</option>
+<option>MITRE</option>
+<option>URUGUAY</option>
+<option>QUINTANA</option>
+<option>TENIENTE IBAÑEZ</option>
+</select>
+
+<br><br>
+
+<label>Tipo de asistencia</label>
+<br>
+<select>
+<option>Electricidad</option>
+<option>Refrigeracion</option>
+<option>Mecanica</option>
+</select>
+
+<br><br>
+
+<label>Prioridad</label>
+<br>
+<select>
+<option>Baja</option>
+<option>Media</option>
+<option>Alta</option>
+</select>
+
+<br><br>
+
+<label>Descripcion</label>
+<br>
+<textarea></textarea>
+
+<br><br>
+
+<button>Enviar solicitud</button>
+
+</form>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+const supabaseUrl = "https://imtebnayrfoorkeuwhac.supabase.co"
+const supabaseKey = "sb_publishable_f36-WRNoIAYTnwJSOCg1Mg_VeFd85UF"
+
+var supabase = window.supabase.createClient(supabaseUrl, supabaseKey)
+
+const form = document.querySelector("form")
+
+form.addEventListener("submit", async (event) => {
+
+event.preventDefault()
+
+const solicitante = document.querySelector("input").value
+const sucursal = document.querySelectorAll("select")[0].value
+const tipo = document.querySelectorAll("select")[1].value
+const prioridad = document.querySelectorAll("select")[2].value
+const descripcion = document.querySelector("textarea").value
+
+const { data, error } = await supabase
+.from("Tickets")
+.insert([
+{
+Solicitante: solicitante,
+Sucursal: sucursal,
+"Tipo de asistencia": tipo,
+Prioridad: prioridad,
+Descripcion: descripcion,
+Estado: "PENDIENTE"
+}
+])
+
+if(error){
+alert("Error al guardar")
+console.log(error)
+}else{
+alert("Ticket creado correctamente")
+form.reset()
+}
+
+})
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Panel de tickets</title>
+</head>
+
+<style>
+
+.descripcion{
+width:400px;
+max-width:400px;
+}
+
+table{
+border-collapse: collapse;
+}
+
+td, th{
+padding:6px;
+border:1px solid black;
+}
+
+.descripcion{
+width:400px;
+max-width:400px;
+white-space:normal;
+word-wrap:break-word;
+}
+
+
+</style>
+
+<body>
+
+<h1>Gestión de mantenimiento</h1>
+
+<table border="1" id="tablaTickets">
+<thead>
+<tr>
+<th>ID</th>
+<th>Solicitante</th>
+<th>Sucursal</th>
+<th>Tipo</th>
+<th>Prioridad</th>
+<th>Descripcion</th>
+<th>Estado</th>
+<th>Acción</th>
+</tr>
+</thead>
+
+<tbody></tbody>
+
+</table>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+const supabaseUrl = "https://imtebnayrfoorkeuwhac.supabase.co"
+const supabaseKey = "sb_publishable_f36-WRNoIAYTnwJSOCg1Mg_VeFd85UF"
+
+var supabase = window.supabase.createClient(supabaseUrl, supabaseKey)
+
+async function cargarTickets(){
+
+const { data, error } = await supabase
+.from("Tickets")
+.select("*")
+.order("id",{ascending:false})
+
+const tabla = document.querySelector("#tablaTickets tbody")
+
+tabla.innerHTML = ""
+
+data.forEach(ticket => {
+
+tabla.innerHTML += `
+<tr>
+<td>${ticket.id}</td>
+<td>${ticket.Solicitante}</td>
+<td>${ticket.Sucursal}</td>
+<td>${ticket["Tipo de asistencia"]}</td>
+<td>${ticket.Prioridad}</td>
+<td class="descripcion">
+${ticket.Descripcion.substring(0,40)}...
+<br>
+<button onclick="verDetalle('${ticket.Descripcion}')">
+Ver detalle
+</button>
+</td>
+<td>${ticket.Estado}</td>
+
+<td>
+<button onclick="cambiarEstado(${ticket.id}, '${ticket.Estado}')">
+Cambiar estado
+</button>
+</td>
+
+</tr>
+`
+
+})
+
+}
+
+async function resolver(id){
+
+await supabase
+.from("Tickets")
+.update({Estado:"RESUELTO"})
+.eq("id",id)
+
+cargarTickets()
+
+}
+
+cargarTickets()
+
+async function cambiarEstado(id, estadoActual){
+
+let nuevoEstado = "RESUELTO"
+
+if(estadoActual === "RESUELTO"){
+nuevoEstado = "PENDIENTE"
+}
+
+const {data, error} = await supabase
+.from("Tickets")
+.update({Estado: nuevoEstado})
+.eq("id", id)
+
+cargarTickets()
+
+}
+
+function verDetalle(texto){
+
+alert(texto)
+
+}
+
+</script>
+
+</body>
+</html>
